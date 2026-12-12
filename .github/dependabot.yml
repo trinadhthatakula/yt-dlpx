@@ -8,6 +8,10 @@ updates:
     directories:
       - /frontend
       - /web-deployment
+    ignore:
+      # Keep the Node types on the same major as the Vercel runtime.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     schedule:
       interval: weekly
   - package-ecosystem: github-actions
