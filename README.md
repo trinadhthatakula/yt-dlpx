@@ -22,6 +22,8 @@ uv tool install ytdlpx
 
 Run `yt-dlpx` to open [the local app](http://127.0.0.1:8765). Keep the Python process running while using the browser. Press Ctrl+C in the terminal to shut it down. Use `yt-dlpx --no-browser` to print the URL, or `yt-dlpx --port 9000` to choose another local port.
 
+Save media in your home directory or a previously saved output folder. To allow another location, launch with `yt-dlpx --output-root /Volumes/Media`. Repeat `--output-root` for additional locations.
+
 To update, use `pipx upgrade ytdlpx` or `uv tool upgrade ytdlpx`.
 
 ## Develop from a checkout

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ytdlpx"
-version = "0.4.0"
+version = "0.4.1"
 description = "A local web interface for downloading and converting media with yt-dlp and FFmpeg"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -24,7 +24,7 @@ classifiers = [
     "Topic :: Multimedia :: Sound/Audio",
 ]
 dependencies = [
-    "yt-dlp>=2026.6.9",
+    "yt-dlp>=2026.7.4",
 ]
 
 [project.urls]

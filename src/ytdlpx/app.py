@@ -4,6 +4,7 @@ import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
+import os
 from pathlib import Path
 import re
 import shutil
@@ -13,7 +14,7 @@ import webbrowser
 
 from . import __version__
 from .formats import AUDIO_FORMATS, CONVERT_FORMAT_GROUPS, CONVERT_FORMAT_MAP, QUALITY_MAP, VIDEO_FORMATS
-from .jobs import LIMITS, Workspace, missing_tools, output_directory
+from .jobs import LIMITS, Workspace, missing_tools
 
 WEB_ROOT = Path(__file__).with_name("web")
 HOST = "127.0.0.1"
@@ -31,6 +32,19 @@ BUNDLE_TYPES = {
 class LocalServer(ThreadingHTTPServer):
     def __init__(self, port, workspace, dev=False):
         self.workspace = workspace
+        root = WEB_ROOT.resolve()
+        self.assets = {}
+        for asset in root.rglob("*"):
+            if asset.is_symlink() or not asset.is_file():
+                continue
+            content_type = (
+                BUNDLE_TYPES.get(asset.suffix)
+                or mimetypes.guess_type(asset)[0]
+                or "application/octet-stream"
+            )
+            self.assets[f"/{asset.relative_to(root).as_posix()}"] = (asset, content_type)
+        if "/index.html" in self.assets:
+            self.assets["/"] = self.assets["/index.html"]
         super().__init__((HOST, port), Handler)
         self.host = f"{HOST}:{self.server_port}"
         self.origin = f"http://{self.host}"
@@ -137,9 +151,9 @@ class Handler(BaseHTTPRequestHandler):
         format_name = fields.get("format", [""])[0]
         if format_name not in CONVERT_FORMAT_MAP:
             raise ValueError("Choose a conversion format.")
-        folder = output_directory(fields.get("directory", [None])[0])
+        folder = self.server.workspace.output_directory(fields.get("directory", [None])[0])
         upload = tempfile.TemporaryDirectory(prefix="ytdlpx-upload-")
-        source = Path(upload.name) / ("input" + Path(name).suffix[:20])
+        source = Path(upload.name) / "input"
         try:
             with source.open("wb") as stream:
                 while remaining:
@@ -148,24 +162,24 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError("The file upload was interrupted.")
                     stream.write(data)
                     remaining -= len(data)
-            self.server.workspace.add_conversion(upload, source, name, format_name, str(folder))
+            self.server.workspace.add_conversion(upload, source, name, format_name, folder)
         except BaseException:
             upload.cleanup()
             raise
 
     def _static(self, path):
-        root = WEB_ROOT.resolve()
+        asset = self.server.assets.get(unquote(path))
+        if asset is None:
+            self._json({"error": "File not found."}, 404)
+            return
+        file, content_type = asset
         try:
-            file = (root / (unquote(path).lstrip("/") or "index.html")).resolve()
-        except (OSError, ValueError):
+            stream = file.open("rb")
+        except FileNotFoundError:
             self._json({"error": "File not found."}, 404)
             return
-        if not file.is_relative_to(root) or not file.is_file():
-            self._json({"error": "File not found."}, 404)
-            return
-        content_type = BUNDLE_TYPES.get(file.suffix) or mimetypes.guess_type(file)[0] or "application/octet-stream"
-        with file.open("rb") as stream:
-            self._headers(200, content_type, file.stat().st_size)
+        with stream:
+            self._headers(200, content_type, os.fstat(stream.fileno()).st_size)
             shutil.copyfileobj(stream, self.wfile)
 
     def _json(self, data, status=200):
@@ -197,6 +211,7 @@ def main():
     parser.add_argument("--port", type=int, default=PORT, help=f"local port (default {PORT})")
     parser.add_argument("--no-browser", action="store_true", help="print the URL without opening it")
     parser.add_argument("--dev", action="store_true", help="serve the API for the Vite development server")
+    parser.add_argument("--output-root", action="append", default=[], help="allow an additional output folder tree")
     args = parser.parse_args()
 
     if not 0 <= args.port <= 65535:
@@ -204,7 +219,7 @@ def main():
     if not args.dev and not (WEB_ROOT / "index.html").is_file():
         parser.error("browser assets are missing. Run npm ci --prefix frontend and npm run build --prefix frontend.")
 
-    workspace = Workspace()
+    workspace = Workspace(output_roots=args.output_root)
     try:
         with LocalServer(args.port, workspace, args.dev) as server:
             print(f"YT-DLPx is running at {server.origin} (Ctrl+C to stop)", flush=True)

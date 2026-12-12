@@ -17,6 +17,7 @@ from .formats import AUDIO_FORMATS, CONVERT_FORMAT_MAP, DOWNLOAD_FORMAT_MAP, QUA
 
 FINISHED = {"Done", "Error", "Cancelled"}
 LIMITS = {"download": "max_downloads", "convert": "max_conversions"}
+OUTPUT_SETTINGS = ("download_dir", "convert_dir")
 
 
 def default_settings():
@@ -40,15 +41,6 @@ def valid_setting(key, value):
         upper = 5 if key == "max_downloads" else 4
         return type(value) is int and 1 <= value <= upper
     return isinstance(value, str) and bool(value.strip()) and "\x00" not in value
-
-
-def output_directory(value):
-    if not isinstance(value, str) or not value.strip() or "\x00" in value:
-        raise ValueError("Enter an output folder.")
-    path = Path(value.strip()).expanduser().resolve()
-    if not path.is_dir():
-        raise ValueError(f"Output folder does not exist: {path}")
-    return path
 
 
 def is_web_url(value):
@@ -101,7 +93,7 @@ class Job:
 
 
 class Workspace:
-    def __init__(self, settings_path=None):
+    def __init__(self, settings_path=None, output_roots=()):
         self.settings_path = settings_path or Path.home() / ".config" / "ytdlpx" / "settings.json"
         self.lock = threading.RLock()
         self.jobs = {}
@@ -116,6 +108,21 @@ class Workspace:
             } if isinstance(saved, dict) else {})
         except (OSError, ValueError):
             pass
+        self.output_roots = {
+            os.path.join(os.path.realpath(os.path.expanduser(path)), "")
+            for path in (str(Path.home()), *output_roots, *(self.settings[key] for key in OUTPUT_SETTINGS))
+        }
+
+    def output_directory(self, value, *, must_exist=True):
+        if not isinstance(value, str) or not value.strip() or "\x00" in value:
+            raise ValueError("Enter an output folder.")
+        path = os.path.join(os.path.realpath(os.path.expanduser(value.strip())), "")
+        for root in self.output_roots:
+            if path.startswith(root):
+                if must_exist and not os.path.isdir(path):
+                    raise ValueError(f"Output folder does not exist: {path}")
+                return Path(path)
+        raise ValueError("Choose a folder in your home directory or add an output root when launching the app.")
 
     def get_settings(self):
         with self.lock:
@@ -126,6 +133,8 @@ class Workspace:
             for key, value in changes.items():
                 if key not in self.settings or not valid_setting(key, value):
                     raise ValueError(f"Invalid setting: {key}")
+                if key in OUTPUT_SETTINGS:
+                    self.output_directory(value, must_exist=False)
             settings = self.settings | changes
             self.settings_path.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.NamedTemporaryFile(
@@ -153,7 +162,7 @@ class Workspace:
             raise ValueError("Choose a download format.")
         if not isinstance(quality, str) or quality not in QUALITY_MAP:
             raise ValueError("Choose a video quality.")
-        folder = output_directory(directory)
+        folder = self.output_directory(directory)
         with self.lock:
             self._check_open()
             for url in urls:
@@ -161,8 +170,7 @@ class Workspace:
                 self.jobs[job.id] = job
             self._dispatch()
 
-    def add_conversion(self, upload, source, name, format_name, directory):
-        folder = output_directory(directory)
+    def add_conversion(self, upload, source, name, format_name, folder):
         with self.lock:
             self._check_open()
             job = Job("convert", name, format_name, folder, source, upload=upload)

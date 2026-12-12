@@ -36,6 +36,12 @@ MANIFEST
 /frontend/node_modules/
 /src/ytdlpx/web/
 
+# Deployment credentials and local configuration
+.env
+.env.*
+!.env.example
+.vercel/
+
 # Logs / temp
 *.log
 *.tmp
