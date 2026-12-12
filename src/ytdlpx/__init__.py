@@ -1,3 +1,3 @@
-"""ytdlpx — YT-DLP Downloader with a modern desktop UI."""
+"""YT-DLPx local web interface for yt-dlp and FFmpeg."""
 
-__version__ = "0.3.1"
+__version__ = "0.4.0"

@@ -32,6 +32,10 @@ MANIFEST
 .DS_Store
 .AppleDouble
 
+# Browser frontend
+/frontend/node_modules/
+/src/ytdlpx/web/
+
 # Logs / temp
 *.log
 *.tmp

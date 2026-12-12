@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ytdlpx"
-version = "0.3.1"
-description = "A modern desktop GUI for yt-dlp — download video and audio in any format"
+version = "0.4.0"
+description = "A local web interface for downloading and converting media with yt-dlp and FFmpeg"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = {file = "LICENSE"}
@@ -24,10 +24,7 @@ classifiers = [
     "Topic :: Multimedia :: Sound/Audio",
 ]
 dependencies = [
-    "customtkinter>=5.2.0",
     "yt-dlp>=2026.6.9",
-    "Pillow>=10.0.0",
-    "requests>=2.31.0",
 ]
 
 [project.urls]
@@ -38,10 +35,23 @@ Repository = "https://github.com/trinadhthatakula/yt-dlpx"
 [project.scripts]
 yt-dlpx = "ytdlpx.app:main"
 
+[tool.hatch.build]
+artifacts = ["/src/ytdlpx/web/**"]
+
+[tool.hatch.build.hooks.custom]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/frontend/src",
+    "/frontend/index.html",
+    "/frontend/package*.json",
+    "/frontend/tsconfig.json",
+    "/frontend/vite.config.js",
+    "/hatch_build.py",
+    "/README.md",
+    "/LICENSE",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/ytdlpx"]
-
-[tool.uv]
-# Use Homebrew / system Python which ships with Tcl/Tk.
-# uv's own managed builds (python-build-standalone) omit Tcl/Tk on macOS.
-python-preference = "only-system"

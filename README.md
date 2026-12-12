@@ -1,148 +1,44 @@
 # YT-DLPx
 
-A premium, modern desktop application for downloading media from YouTube and 1000+ other sites, and converting local media files between formats. Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org), with a beautiful, custom Slate/Indigo user interface built on CustomTkinter.
+YT-DLPx is a local web app for downloading video, audio, and playlists with yt-dlp and converting media files with FFmpeg. The Python app opens the React interface in your browser and saves media to the output folders you choose.
 
-**Current Version: 0.3.1**
+## Features
 
-## Preview
+- **Download** one or more media links. Choose a format and video quality, track speed and progress, and cancel queued or active jobs.
+- **Convert** local video and audio files. Choose files in the browser or drag them onto the page. The Python app stages them temporarily and saves completed conversions to your chosen folder.
+- **Settings** include light, dark, and system themes, default output locations, video quality, and separate concurrency limits for downloads and conversions. Preferences are saved in `~/.config/ytdlpx/settings.json`.
 
-<p align="center">
-  <img src="images/sc_1.png" width="48%" alt="Download View" />
-  <img src="images/sc_2.png" width="48%" alt="Convert View" />
-</p>
-<p align="center">
-  <img src="images/sc_3.png" width="48%" alt="Settings View" />
-  <img src="images/sc_4.png" width="48%" alt="Active Queue View" />
-</p>
+## Install and run
 
----
+Install Python 3.11–3.13 and put `ffmpeg` and `ffprobe` on your PATH. On macOS, use `brew install ffmpeg`. On Debian or Ubuntu, use `sudo apt install ffmpeg`.
 
-## Key Features
+Install the package using pipx or uv.
 
-- **Sleek Sidebar Navigation**: Modern left-hand vertical sidebar for seamless switching between panels (Download, Convert, and Settings).
-- **Video & Audio Downloader**:
-  - Download video formats (MP4, MKV, WEBM) and audio-only formats (MP3, AAC, FLAC, WAV, OGG) with customizable quality levels.
-  - Paste multiple URLs at once for batch/playlist queueing.
-  - **Clipboard Helper**: A one-click "📋 Paste" button to instantly retrieve and append links.
-  - Card-style queue rows with Tailwind-inspired colored status badges, real-time speed, ETA, and progress bar feedback.
-- **Local Media Converter**:
-  - Batch select local video/audio files.
-  - Convert to 15+ formats (MP4 H.264/H.265, WEBM, MKV, GIF, MP3, AAC, FLAC, and more) with multi-threaded ffmpeg conversion.
-  - Real-time conversion progress bar and thread-level cancellation.
-- **Centralized Settings Panel**:
-  - **Theme Switcher**: Instantly toggle between **System, Dark, and Light** modes.
-  - **Custom Destinations**: Configure and browse default save locations for downloads and conversions.
-  - **Concurrency Sliders**: Move concurrent download/conversion limits to the settings view to keep the workspace clean.
-  - Settings are saved automatically at `~/.config/ytdlpx/settings.json`.
-
----
-
-## Prerequisites
-
-Before installing `yt-dlpx`, make sure you have the following system dependencies installed on your system path.
-
-### 1. FFmpeg
-Used for merging downloaded video/audio streams and performing conversions.
-```bash
-# macOS
-brew install ffmpeg
-
-# Linux (Debian/Ubuntu)
-sudo apt install ffmpeg
+```sh
+pipx install ytdlpx
+# Or
+uv tool install ytdlpx
 ```
 
-### 2. Python with Tcl/Tk support
-The GUI requires Tkinter, which requires a Python interpreter compiled with Tcl/Tk. Standard builds downloaded by some managers (like default `uv` or `pyenv`) may omit Tcl/Tk on macOS. It is recommended to use Homebrew's Python.
-```bash
-# macOS (Python 3.11 - 3.13)
-brew install python@3.13
-brew install python-tk@3.13
+Run `yt-dlpx` to open [the local app](http://127.0.0.1:8765). Keep the Python process running while using the browser. Press Ctrl+C in the terminal to shut it down. Use `yt-dlpx --no-browser` to print the URL, or `yt-dlpx --port 9000` to choose another local port.
+
+To update, use `pipx upgrade ytdlpx` or `uv tool upgrade ytdlpx`.
+
+## Develop from a checkout
+
+Install [uv](https://docs.astral.sh/uv/) and Node.js 20.19+ or 22.12+. To build the frontend and run the app from source:
+
+```sh
+uv sync
+npm ci --prefix frontend
+npm run build --prefix frontend
+uv run yt-dlpx
 ```
 
----
+For frontend development with hot reload, run `uv run yt-dlpx --dev` in one terminal and `npm run dev --prefix frontend` in another. Open [the Vite dev server](http://127.0.0.1:5173). Vite proxies API requests to the Python process on port 8765.
 
-## Installation
-
-There are two recommended ways to install `yt-dlpx` directly from PyPI (pip).
-
-### Method 1: Using pipx (Recommended for desktop use)
-[pipx](https://pipx.pypa.io) installs `yt-dlpx` in an isolated environment and exposes the `yt-dlpx` command globally.
-
-```bash
-# 1. Install pipx (if needed)
-brew install pipx
-pipx ensurepath  # Restart your terminal after this
-
-# 2. Install ytdlpx (pointing to Homebrew's Python to ensure Tkinter support)
-pipx install ytdlpx --python $(brew --prefix python@3.13)/bin/python3.13
-```
-
-### Method 2: Using uv (Fastest tool runner)
-[uv](https://github.com/astral-sh/uv) can install tools globally, or run them instantly on-the-fly.
-
-- **Run on-the-fly (without installing)**:
-  ```bash
-  uvx --python $(brew --prefix python@3.13)/bin/python3.13 ytdlpx
-  ```
-
-- **Install globally**:
-  ```bash
-  uv tool install ytdlpx --python $(brew --prefix python@3.13)/bin/python3.13
-  ```
-
-### Launch
-Once installed, simply run:
-```bash
-yt-dlpx
-```
-
----
-
-## Updating
-
-To upgrade your existing installation to the latest version directly from PyPI:
-
-### Using pipx
-```bash
-pipx upgrade ytdlpx
-```
-
-### Using uv
-```bash
-uv tool upgrade ytdlpx
-```
-
----
-
-## Development Setup
-
-If you want to run the project locally or contribute to development:
-
-1. Clone or navigate to the repository directory.
-2. Initialize and sync the virtual environment using `uv` (pointing to Homebrew's Python):
-   ```bash
-   uv sync --python $(brew --prefix python@3.13)/bin/python3.13
-   ```
-3. Run the application:
-   ```bash
-   uv run python src/ytdlpx/app.py
-   ```
-
----
-
-## Troubleshooting
-
-### `ModuleNotFoundError: No module named '_tkinter'`
-Your Python interpreter lacks Tcl/Tk. Ensure you installed `python-tk` from Homebrew and force a reinstall pointing explicitly to that Python version:
-```bash
-pipx install ytdlpx --python $(brew --prefix python@3.13)/bin/python3.13 --force
-```
-
-### `ffmpeg` not found warning on launch
-The application will launch, but video/audio merging and local file conversions will fail. Install `ffmpeg` using Homebrew or your Linux package manager.
-
----
+`uv build` builds the browser assets and bundles them into the Python distribution. The installed wheel launches without Node.js.
 
 ## License
 
-This project is licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for the full license text.
+YT-DLPx is licensed under the [GNU General Public License v3.0](LICENSE).

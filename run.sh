@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Quick launcher for YT-DLP Downloader
 set -e
+cd "$(dirname "$0")"
 
-echo "🔍 Installing dependencies from pyproject.toml…"
-pip install -e . --quiet
-
-echo "🚀 Launching YT-DLP Downloader…"
-python app.py
+npm ci --prefix frontend
+npm run build --prefix frontend
+python3 -m pip install -e .
+exec python3 -m ytdlpx.app "$@"
