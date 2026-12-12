@@ -1,8 +1,8 @@
 import { APIError, Sandbox } from '@vercel/sandbox'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { HttpError } from './session'
-import type { Job } from './session'
+import { HttpError } from './session.js'
+import type { Job } from './session.js'
 
 const lifetime = 12 * 60_000
 const allowedSources = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be']

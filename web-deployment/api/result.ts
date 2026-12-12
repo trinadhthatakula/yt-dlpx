@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
-import { openJob, readProgress } from '../server/jobs'
-import { apiError, getSession, HttpError } from '../server/session'
+import { openJob, readProgress } from '../server/jobs.js'
+import { apiError, getSession, HttpError } from '../server/session.js'
 
 export async function GET(request: Request) {
   try {

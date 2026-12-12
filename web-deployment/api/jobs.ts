@@ -1,5 +1,5 @@
-import { openJob, parseDownload, readProgress, startJob } from '../server/jobs'
-import { apiError, checkOrigin, getSession, HttpError, json, newSession } from '../server/session'
+import { openJob, parseDownload, readProgress, startJob } from '../server/jobs.js'
+import { apiError, checkOrigin, getSession, HttpError, json, newSession } from '../server/session.js'
 
 export async function GET(request: Request) {
   try {
